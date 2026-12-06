@@ -1,6 +1,6 @@
 import { Test, TestingModule } from '@nestjs/testing';
-import { NestarBatchController } from './nestar-batch.controller.js';
-import { NestarBatchService } from './nestar-batch.service.js';
+import { NestarBatchController } from './nestar-batch.controller';
+import { NestarBatchService } from './nestar-batch.service';
 
 describe('NestarBatchController', () => {
   let nestarBatchController: NestarBatchController;
