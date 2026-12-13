@@ -9,7 +9,8 @@ import { AuthService } from '../auth/auth.service';
 
 @Injectable()
 export class MemberService {
-	constructor(@InjectModel('Member')
+	constructor(
+		@InjectModel('Member')
 		private readonly memberModel: Model<Member>,
 		private authService: AuthService,
 	) {}
@@ -18,31 +19,28 @@ export class MemberService {
 		input.memberPassword = await this.authService.hashPassword(input.memberPassword);
 		try {
 			const result = await this.memberModel.create(input);
-		// TODO Authentication via tokens
+			result.accessToken = await this.authService.createToken(result);
 
 			return result;
 		} catch (err) {
-			console.log('Error, Service.model:', err instanceof Error ? err.message : String(err));
+			console.log('Error, signup Service.model:', err instanceof Error ? err.message : String(err));
 			throw new BadRequestException(Message.USED_MEMBER_NICK_OR_PHONE);
 		}
 	}
 
 	public async login(input: LoginInput): Promise<Member> {
 		try {
-            const {memberNick, memberPassword} = input;
-			const response = await this.memberModel
-                .findOne({ memberNick: memberNick})
-                .select('+memberPassword')
-                .exec();
-            if(!response || response.memberStatus === MemberStatus.DELETE) {
-                throw new InternalServerErrorException(Message.NO_MEMBER_NICK);
-            } else if(response.memberStatus === MemberStatus.BLOCK) {
-                throw new InternalServerErrorException(Message.BLOCKED_USER);
-            }
+			const { memberNick, memberPassword } = input;
+			const response = await this.memberModel.findOne({ memberNick: memberNick }).select('+memberPassword').exec();
+			if (!response || response.memberStatus === MemberStatus.DELETE) {
+				throw new InternalServerErrorException(Message.NO_MEMBER_NICK);
+			} else if (response.memberStatus === MemberStatus.BLOCK) {
+				throw new InternalServerErrorException(Message.BLOCKED_USER);
+			}
 
-        const isMatch = await this.authService.comparePassword(input.memberPassword, response.memberPassword!);
-        if(!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
-		// TODO Authentication via tokens
+			const isMatch = await this.authService.comparePassword(input.memberPassword, response.memberPassword!);
+			if (!isMatch) throw new InternalServerErrorException(Message.WRONG_PASSWORD);
+			response.accessToken = await this.authService.createToken(response);
 
 			return response;
 		} catch (err) {
