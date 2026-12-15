@@ -30,7 +30,7 @@ export class MemberService {
 
 	public async login(input: LoginInput): Promise<Member> {
 		try {
-			const { memberNick, memberPassword } = input;
+			const { memberNick } = input;
 			const response = await this.memberModel.findOne({ memberNick: memberNick }).select('+memberPassword').exec();
 			if (!response || response.memberStatus === MemberStatus.DELETE) {
 				throw new InternalServerErrorException(Message.NO_MEMBER_NICK);

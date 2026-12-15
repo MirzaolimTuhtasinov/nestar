@@ -17,21 +17,21 @@ export class MemberResolver {
     @Mutation(() => Member)
     public async signup(@Args("input") input: MemberInput): Promise<Member> {
             console.log("Mutation signup");
-            return this.memberService.signup(input);
+            return await this.memberService.signup(input);
     };
 
     @Mutation(() => Member)
     public async login(@Args("input") input: LoginInput): Promise<Member> {
         console.log("Mutation login");
 
-        return this.memberService.login(input);
+        return await this.memberService.login(input);
     };
 
     @UseGuards(AuthGuard)
     @Mutation(() => String)
     public async updateMember(@AuthMember('_id') memberId: ObjectId): Promise<string> {
         console.log("Mutation updateMember");
-        return this.memberService.updateMember();
+        return await this.memberService.updateMember();
     };
     
     @UseGuards(AuthGuard)
@@ -55,7 +55,7 @@ export class MemberResolver {
     @Query(() => String) 
     public async getMember(): Promise<string> {
         console.log("Query getMember");
-        return this.memberService.getMember();
+        return await this.memberService.getMember();
     };
 
     /** ADMIN **/
@@ -65,7 +65,7 @@ export class MemberResolver {
     @Mutation(() => String)
     public async getAllMembersByAdmin(): Promise<string> {
         console.log("Mutation getAllMembersByAdmin");
-        return this.memberService.getAllMembersByAdmin();
+        return await this.memberService.getAllMembersByAdmin();
     };
 
     // Authenorization: ADMIN

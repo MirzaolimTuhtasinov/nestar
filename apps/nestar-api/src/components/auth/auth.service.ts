@@ -22,7 +22,7 @@ export class AuthService {
 		const memberRecord = member as unknown as T & { _doc?: T };
 		const source = memberRecord._doc ?? memberRecord;
 		const payload: T = {};
-		Object.keys(source).forEach((key) => {
+		Object.keys(source).map((key) => {
 			payload[key] = source[key];
 		});
 		delete payload.memberPassword;
