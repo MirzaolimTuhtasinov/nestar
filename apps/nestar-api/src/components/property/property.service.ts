@@ -277,4 +277,13 @@ export class PropertyService {
 
 		return result;
 	}
+
+	public async removePropertyByAdmin(propertyId: ObjectId): Promise<Property> {
+		// Faqat DELETE statusdagi propertyni databasedan ochira oladi admin!
+		const search: T = { _id: propertyId, propertyStatus: PropertyStatus.DELETE };
+		const result = await this.propertyModel.findOneAndDelete(search).exec();
+		if (!result) throw new InternalServerErrorException(Message.REMOVE_FAILED);
+
+		return result;
+	}
 }
