@@ -69,9 +69,17 @@ export class BoardArticleService {
 		const { _id, articleStatus } = input;
 
 		const result = await this.boardArticleModel
-			.findOneAndUpdate({ _id: _id, memberId: memberId, articleStatus: BoardArticleStatus.ACTIVE }, input, {
-				new: true,
-			})
+			.findOneAndUpdate(
+				{
+					_id: _id,
+					memberId: memberId,
+					articleStatus: BoardArticleStatus.ACTIVE,
+				},
+				input,
+				{
+					new: true,
+				},
+			)
 			.exec();
 
 		if (!result) throw new InternalServerErrorException(Message.UPDATE_FAILED);
